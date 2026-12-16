@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: Campus Equipment Lending
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/campus_lending}
+    username: ${DB_USERNAME:lending_user}
+    password: ${DB_PASSWORD:lending_pass}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    defer-datasource-initialization: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  sql:
+    init:
+      # Change to 'always' once seed statements are added to data.sql
+      mode: never
+
+server:
+  port: ${SERVER_PORT:8080}

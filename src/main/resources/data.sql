@@ -1,0 +1,2 @@
+-- Placeholder for sample seed data (categories, equipment items, users).
+-- Enable execution in application.yml via spring.sql.init.mode=always once entities are defined.
