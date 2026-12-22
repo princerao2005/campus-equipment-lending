@@ -290,5 +290,75 @@ class CampusEquipmentLendingApiTests {
 		// Unknown owner on owner lookup -> 404 Not Found
 		mockMvc.perform(get("/api/listings/by-owner/{ownerId}", 99999))
 				.andExpect(status().isNotFound());
+
+		// Profile search with no matches returns empty array
+		mockMvc.perform(get("/api/profiles/search").param("tag", "nonexistent"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$", hasSize(0)));
+
+		// Invalid listing input -> 400 Bad Request
+		String invalidItem = """
+				{
+				  "assetName": "",
+				  "description": "Missing asset name",
+				  "tags": ["  "],
+				  "ownerId": %d
+				}
+				""".formatted(engId);
+		mockMvc.perform(post("/api/listings")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(invalidItem))
+				.andExpect(status().isBadRequest());
+
+		// Create second profile to test PUT/PATCH email conflict -> 409 Conflict
+		String secondProfile = """
+				{
+				  "deskName": "Robotics Desk",
+				  "email": "robotics@example.test",
+				  "summary": "Robotics kits",
+				  "tags": ["robotics"]
+				}
+				""";
+		MvcResult secondResult = mockMvc.perform(post("/api/profiles")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(secondProfile))
+				.andExpect(status().isCreated())
+				.andReturn();
+		long roboticsId = objectMapper.readTree(secondResult.getResponse().getContentAsString()).get("id").asLong();
+
+		String conflictingPatch = """
+				{
+				  "email": "ENG-DESK@example.test"
+				}
+				""";
+		mockMvc.perform(patch("/api/profiles/{id}", roboticsId)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(conflictingPatch))
+				.andExpect(status().isConflict());
+
+		// Blank non-null PATCH field and empty tags -> 400 Bad Request
+		mockMvc.perform(patch("/api/profiles/{id}", roboticsId)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "deskName": "   ",
+								  "tags": []
+								}
+								"""))
+				.andExpect(status().isBadRequest());
+
+		// PUT/PATCH on missing profile or listing -> 404 Not Found
+		mockMvc.perform(put("/api/profiles/{id}", 99999)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(firstProfile))
+				.andExpect(status().isNotFound());
+		mockMvc.perform(patch("/api/listings/{id}", 99999)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "description": "Updated"
+								}
+								"""))
+				.andExpect(status().isNotFound());
 	}
 }

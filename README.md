@@ -5,7 +5,7 @@ Spring Boot REST API for managing campus lending desks (`LendingDeskProfile`) an
 ## 1. Setup & Database Instructions
 
 ### Prerequisites
-- Java 21+
+- Java 17+
 - Docker & Docker Compose (or local PostgreSQL 16)
 
 ### Start PostgreSQL
@@ -13,7 +13,7 @@ Spring Boot REST API for managing campus lending desks (`LendingDeskProfile`) an
     docker compose up -d
 
 - **Database:** `campus_lending` (`jdbc:postgresql://localhost:5432/campus_lending`)
-- **Credentials:** `lending_user` / `lending_password`
+- **Credentials:** `lending_user` / `lending_pass`
 - **Schema strategy:** `spring.jpa.hibernate.ddl-auto=update` (tables and records persist across restarts)
 
 ### Run the Application
